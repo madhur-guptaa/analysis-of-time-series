@@ -1,0 +1,420 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Uppsala University Assignment Title Page
+% LaTeX Template
+% Version 1.0 (27/12/12)
+%
+% This template has been downloaded from:
+% http://www.LaTeXTemplates.com
+%
+% Original author:
+% WikiBooks (http://en.wikibooks.org/wiki/LaTeX/Title_Creation)
+% Modified by Elsa Slattegard to fit Uppsala university
+% License:
+% CC BY-NC-SA 3.0 (http://creativecommons.org/licenses/by-nc-sa/3.0/)
+
+%\title{Title page with logo}
+%----------------------------------------------------------------------------------------
+%	PACKAGES AND OTHER DOCUMENT CONFIGURATIONS
+%----------------------------------------------------------------------------------------
+
+\documentclass[12pt]{article}
+\usepackage[english]{babel}
+\usepackage[utf8x]{inputenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[colorinlistoftodos]{todonotes}
+
+\begin{document}
+
+    \begin{titlepage}
+
+        \newcommand{\HRule}{\rule{\linewidth}{0.5mm}} % Defines a new command for the horizontal lines, change thickness here
+
+        \center % Center everything on the page
+
+%----------------------------------------------------------------------------------------
+%	HEADING SECTIONS
+%----------------------------------------------------------------------------------------
+
+        \textsc{\LARGE Uppsala University}\\[1.5cm] % Name of your university/college
+        \includegraphics[scale=.1]{Uppsala_University_seal_svg.png}\\[1cm] % Include a department/university logo - this will require the graphicx package
+        \textsc{\Large Analysis of Time Series}\\[0.5cm] % Major heading such as course name
+        \textsc{\large 1MS014}\\[0.5cm] % Minor heading such as course title
+
+%----------------------------------------------------------------------------------------
+%	TITLE SECTION
+%----------------------------------------------------------------------------------------
+
+        \HRule \\[0.4cm]
+        { \huge \bfseries Time Series Analysis of Daily Step Counts}\\[0.4cm] % Title of your document
+        \HRule \\[1.5cm]
+
+%----------------------------------------------------------------------------------------
+%	AUTHOR SECTION
+%----------------------------------------------------------------------------------------
+
+        \begin{minipage}{0.4\textwidth}
+            \begin{flushleft}
+                \large
+                \emph{Authors:}\\
+                Madhur \textsc{Gupta}\\ % Your name
+                Valentine \textsc{Cleach}\\ % Your name
+            \end{flushleft}
+
+        \end{minipage}\\[2cm]
+
+% If you don't want a supervisor, uncomment the two lines below and remove the section above
+%\Large \emph{Author:}\\
+%John \textsc{Smith}\\[3cm] % Your name
+
+%----------------------------------------------------------------------------------------
+%	DATE SECTION
+%----------------------------------------------------------------------------------------
+
+        {\large \today}\\[2cm] % Date, change the \today to a set date if you want to be precise
+
+        \vfill % Fill the rest of the page with whitespace
+
+    \end{titlepage}
+
+    \begin{abstract}
+        This project analyzes a time series of daily step counts from January 1, 2019, to December 31, 2024, using various methods taught in the course. The
+        dataset, collected from a personal fitness tracker Apple Watch Series 6, is explored to identify trends and seasonality, modeled using a
+        Seasonal ARIMA (SARIMA) framework, and forecasted for January 2025. Key findings include weekly and monthly activity patterns and a robust
+        SARIMA model for prediction. The analysis demonstrates practical applications of time series techniques to personal data, with implications for
+        fitness monitoring.
+    \end{abstract}
+
+    \newpage
+    \tableofcontents
+    \newpage
+
+
+    \section{Introduction}
+    This project conducts an empirical analysis of daily step counts over a six-year period (2019--2024), applying time series methods. Since the COVID-19
+    pandemic, the prevalence of remote work and associated lifestyle changes has contributed to increased sedentary behavior. In 2022,
+    approximately 30\% of individuals worldwide did not meet the World Health Organization’s recommended levels of physical activity.
+    The dataset, comprising 2,192 daily observations, is analyzed to uncover trends, seasonal patterns, and to forecast future activity levels. The
+    objectives are to explore activity patterns, fit a suitable time series model, and evaluate its predictive performance.
+    This study aligns with the course's focus on practical time series applications and provides insights into personal fitness behavior.
+
+    \subsection{Data Description}
+    The dataset contains daily step counts from January 1, 2019, to December 31, 2024. It includes 2,182 observations, with 10 missing dates
+    filled using backfilling. The final dataset spans 2,192 days, with step counts ranging from 91 to 63,915. Table \ref{tab:summary-stats} summarizes the dataset statistics:
+    \begin{table}[H]
+        \centering
+        \caption{Summary Statistics}\label{tab:summary-stats}
+        \begin{tabular}{lr}
+            \hline
+            \textbf{Statistic}                & \textbf{Value} \\
+            \hline
+            Count                             & 2192           \\
+            Mean                              & 9702.07        \\
+            Standard Deviation                & 7294.46        \\
+            Minimum                           & 91             \\
+            25\textsuperscript{th} Percentile & 4521.50        \\
+            Median (50\textsuperscript{th})   & 8284.00        \\
+            75\textsuperscript{th} Percentile & 13225.00       \\
+            Maximum                           & 63915.00       \\
+            \hline
+        \end{tabular}
+    \end{table}
+
+    \subsection{Methods}
+    The analysis follows these steps:
+    \begin{enumerate}
+        \item \emph{Exploratory Data Analysis (EDA)}: Visualize step counts, compute rolling statistics (28-day mean and standard deviation), and calculate average steps by day, month, and year.
+        \item \emph{Transformations}: Apply logarithmic transformation and first differencing to achieve stationarity.
+        \item \emph{Modeling}: Fit a Seasonal ARIMA (SARIMA) model, selecting parameters via grid search based on Akaike Information Criterion (AIC).
+        \item \emph{Diagnostics}: Analyze residuals using ACF/PACF plots, Ljung-Box tests, and Q-Q plots.
+        \item \emph{Forecasting}: Generate a 30-day forecast with confidence intervals.
+    \end{enumerate}
+    Python libraries (pandas, matplotlib, statsmodels) were used, adapting R-based methods from the course.
+
+
+    \section{Analysis Steps}
+    This section details the steps undertaken to analyze the daily step count time series.
+
+    \subsection{Data Loading and Preprocessing}
+    The dataset, stored in \texttt{daily\_steps.csv}, was loaded using Python's pandas library. It contains daily step counts from 2017 to 2024, filtered to January 1, 2019, to December 31, 2024, yielding 2,182 observations. Missing dates were identified, and the dataset was reindexed to include all 2,192 days, with missing values backfilled.
+
+    \subsection{Exploratory Data Analysis}
+    Summary statistics were computed (mean: 9,702 steps, standard deviation: 7,294), revealing high variability (minimum: 91, maximum: 63,915). The time series
+    was visualized, with a 28-day rolling mean and standard deviation to identify trends and seasonality (Figure~\ref{fig:steps_eda}). The daily step counts
+    exhibit weekly seasonality with notable disruptions, such as a decline in early 2020 likely due to COVID-19 restrictions, followed by a rebound
+    and gradual year-on-year increases, reflecting recovery and changing activity patterns.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{steps_eda}
+        \includegraphics[width=\textwidth]{steps_eda_var}
+        \caption{Daily step counts (2019--2024) with 28-day rolling mean and standard deviation.}
+        \label{fig:steps_eda}
+    \end{figure}
+
+    Average steps by day of the week, month, and year were plotted to uncover patterns, such as higher activity on certain days (Figure~\ref{fig:steps_patterns}).
+    The results show weekly patterns with higher activity midweek, monthly averages reveal seasonal peaks in warmer months, and yearly averages indicate a
+    dip in 2020 due to COVID-19, followed by a steady rebound. It is notable that the least amount of walking happens on Sunday, and in the month of May.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.9\textwidth]{steps_patterns_day}
+        \includegraphics[width=0.9\textwidth]{steps_patterns_month}
+        \includegraphics[width=0.9\textwidth]{steps_patterns_year}
+        \caption{Average steps by day, month and year.}
+        \label{fig:steps_patterns}
+    \end{figure}
+
+    \subsection{Data Transformation and Differencing}
+    To stabilize the high, fluctuating variance, a logarithmic transformation was applied to the step counts, creating the \texttt{log\_steps} series. The first
+    difference of \texttt{log\_steps} (\texttt{log\_diff}) was computed to remove trends and achieve stationarity, essential for ARIMA modeling. The results
+    are presented in Figure~\ref{fig:log_diff_patterns}. Post logarithmic transformation and differencing, the variance is greatly reduced, and the data
+    appears normally distributed with mean approximately 0.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{log_diff}
+        \includegraphics[width=\textwidth]{log_diff_var}
+        \caption{Logarithmic transformation and differencing with 28-day rolling mean and standard deviation.}
+        \label{fig:log_diff_patterns}
+    \end{figure}
+
+    The Augmented Dickey-Fuller (ADF) test confirms that the log-differenced series is stationary. The test statistic is \textbf{-14.4745}, which is well
+    below all critical values (1\%: \textbf{-3.4334}, 5\%: \textbf{-2.8629}, 10\%: \textbf{-2.5675}), with a p-value of \textbf{0.0000}.
+    This provides strong evidence against the null hypothesis of a unit root, indicating that the logarithmic transformation followed by first
+    differencing has effectively removed non-stationarity from the data.
+
+    \subsection{Spectral Analysis}
+    Spectral density, representing the distribution of power across frequencies (plotted as frequency $\omega$ vs. $f(\omega)$), was calculated to identify
+    periodicities in the step count data. For daily data, the periodogram was computed and smoothed to reveal dominant frequencies.
+    The top five frequencies and corresponding periods are shown in Table~\ref{tab:spec_day}, indicating cycles of approximately 2.1 to 3.5 days,
+    with an average period of 2.54 days (Figure~\ref{fig:spec_day}).
+
+    \begin{table}[H]
+        \centering
+        \caption{Top 5 dominant frequencies and periods for daily step counts.}
+        \label{tab:spec_day}
+        \begin{tabular}{cc}
+            \toprule
+            Frequency (cycles/day) & Period (days) \\
+            \midrule
+            0.42578125             & 2.34862385    \\
+            0.38671875             & 2.58585859    \\
+            0.45703125             & 2.18803419    \\
+            0.28906250             & 3.45945946    \\
+            0.47656250             & 2.09836066    \\
+            \midrule
+            Average Period         & 2.53606735    \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{spec_day}
+        \caption{Smoothed periodogram of daily step counts, showing dominant frequencies.}
+        \label{fig:spec_day}
+    \end{figure}
+
+    For weekly aggregated data, the spectral analysis was repeated, identifying cycles ranging from 2.06 to 5.33 weeks, with an average period of 3.14 weeks
+    (Table~\ref{tab:spec_week}, Figure~\ref{fig:spec_week}).
+
+    \begin{table}[H]
+        \centering
+        \caption{Top 5 dominant frequencies and periods for weekly step counts.}
+        \label{tab:spec_week}
+        \begin{tabular}{cc}
+            \toprule
+            Frequency (cycles/week) & Period (weeks) \\
+            \midrule
+            0.453125                & 2.20689655     \\
+            0.390625                & 2.56000000     \\
+            0.281250                & 3.55555556     \\
+            0.484375                & 2.06451613     \\
+            0.187500                & 5.33333333     \\
+            \midrule
+            Average Period          & 3.14406031     \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{spec_week}
+        \caption{Smoothed periodogram of weekly step counts, showing dominant frequencies.}
+        \label{fig:spec_week}
+    \end{figure}
+
+    For monthly aggregated data, spectral analysis revealed longer cycles of 2.8 to 14 months, with an average period of 7.0 months (Table~\ref{tab:spec_month}, Figure~\ref{fig:spec_month}).
+
+    \begin{table}[H]
+        \centering
+        \caption{Top 3 dominant frequencies and periods for monthly step counts.}
+        \label{tab:spec_month}
+        \begin{tabular}{cc}
+            \toprule
+            Frequency (cycles/month) & Period (months) \\
+            \midrule
+            0.23809524               & 4.2             \\
+            0.07142857               & 14.0            \\
+            0.35714286               & 2.8             \\
+            \midrule
+            Average Period           & 7.0             \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{spec_month}
+        \caption{Smoothed periodogram of monthly step counts, showing dominant frequencies.}
+        \label{fig:spec_month}
+    \end{figure}
+
+    \subsection{SARIMA Modeling}
+    To model the log-transformed step count series, we began with an exploration of its autocorrelation structure. The autocorrelation
+    function (ACF) and partial autocorrelation function (PACF) of the first-differenced log series (\texttt{log\_diff}) were plotted to guide the
+    selection of SARIMA parameters (Figure~\ref{fig:acf_pacf}). The ACF showed significant spikes at lags 1, 6, and 7, with a sharp cut-off after lag 6,
+    suggesting a potential moving average (MA) order of 1 and autoregressive (AR) order up to 6. The PACF exhibited a significant spike at lag 1,
+    tapering off, reinforcing an AR order of 1 or 2, and a spike at lag 7, hinting at weekly seasonality.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{acf_pacf}
+        \caption{ACF and PACF of the first-differenced log step counts.}
+        \label{fig:acf_pacf}
+    \end{figure}
+
+    Guided by these patterns, we initially selected a SARIMA model with \texttt{order=(6,1,1)} and \texttt{seasonal\_order=(0,0,0,7)}, incorporating the first
+    difference (d=1) and weekly seasonality (s=7). However, to ensure the optimal model, we conducted a grid search over various
+    parameters for p, d, q, P, D, Q, and s=7, evaluating models based on the Akaike Information Criterion (AIC). The grid search identified a
+    promising candidate: SARIMA(2,1,1)(1,0,[1,2,3,4,5,6],7), with an AIC of 4398.467 (Table~\ref{tab:sarima_initial}).
+
+    \begin{table}[H]
+        \centering
+        \caption{Initial SARIMA(2,1,1)(1,0,[1,2,3,4,5,6],7) model results.}
+        \label{tab:sarima_initial}
+        \begin{tabular}{lrrrr}
+            \toprule
+            Parameter & Coefficient & Std. Error & z-statistic & P-value \\
+            \midrule
+            ar.L1     & 0.2378      & 0.020      & 12.150      & 0.000   \\
+            ar.L2     & 0.1321      & 0.019      & 6.965       & 0.000   \\
+            ma.L1     & -0.9422     & 0.009      & -102.194    & 0.000   \\
+            ar.S.L7   & 0.9869      & 0.014      & 71.621      & 0.000   \\
+            ma.S.L7   & -0.8708     & 0.024      & -37.010     & 0.000   \\
+            ma.S.L14  & -0.1118     & 0.025      & -4.492      & 0.000   \\
+            ma.S.L21  & 0.0409      & 0.027      & 1.489       & 0.137   \\
+            ma.S.L28  & 0.0313      & 0.029      & 1.076       & 0.282   \\
+            ma.S.L35  & -0.0676     & 0.028      & -2.395      & 0.017   \\
+            ma.S.L42  & 0.0125      & 0.021      & 0.582       & 0.560   \\
+            sigma2    & 0.4310      & 0.009      & 50.125      & 0.000   \\
+            \midrule
+            AIC & \multicolumn{4}{c}{4398.467} \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+
+    Inspecting the initial model, we noticed that some seasonal MA terms (e.g., ma.S.L21, ma.S.L28, ma.S.L42) had p-values greater than 0.05,
+    indicating statistical insignificance. To streamline the model, we removed these terms, resulting in a refined SARIMA(2,1,1)(1,0,[1,2,3,5],7) model.
+    This model achieved a slightly improved AIC of 4395.984, with all parameters significant at the 5\% level (Table~\ref{tab:sarima_final}).
+    The coefficients, such as ar.L1 = 0.2393 ($p<0.001$) and ma.S.L7 = -0.8726 ($p<0.001$), confirmed a robust fit to the weekly seasonal patterns.
+
+    \begin{table}[H]
+        \centering
+        \caption{Refined SARIMA(2,1,1)(1,0,[1,2,3,5],7) model results.}
+        \label{tab:sarima_final}
+        \begin{tabular}{lrrrr}
+            \toprule
+            Parameter & Coefficient & Std. Error & z-statistic & P-value \\
+            \midrule
+            ar.L1     & 0.2393      & 0.019      & 12.298      & 0.000   \\
+            ar.L2     & 0.1333      & 0.019      & 7.022       & 0.000   \\
+            ma.L1     & -0.9432     & 0.009      & -103.513    & 0.000   \\
+            ar.S.L7   & 0.9881      & 0.013      & 76.829      & 0.000   \\
+            ma.S.L7   & -0.8726     & 0.023      & -38.141     & 0.000   \\
+            ma.S.L14  & -0.1079     & 0.025      & -4.334      & 0.000   \\
+            ma.S.L21  & 0.0533      & 0.024      & 2.197       & 0.028   \\
+            ma.S.L35  & -0.0408     & 0.018      & -2.309      & 0.021   \\
+            sigma2    & 0.4313      & 0.009      & 50.364      & 0.000   \\
+            \midrule
+            AIC & \multicolumn{4}{c}{4395.984} \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+
+
+    \section{Model Diagnostics}
+    To evaluate the fit of the SARIMA(2,1,1)(1,0,[1,2,3,5],7) model, we analyzed the residuals to ensure they resembled white noise,
+    indicating that the model captured the underlying patterns in the data. We generated a comprehensive set of diagnostic plots:
+    a time series plot of the residuals, autocorrelation function (ACF), partial autocorrelation function (PACF), and a Q-Q plot to assess normality
+    (Figure~\ref{fig:diagnostics}). The residual time series plot showed no obvious trends or seasonality, suggesting the model accounted for
+    these components. The ACF and PACF plots revealed that most lags had insignificant correlations, with spikes within the confidence bands,
+    except for a few minor exceedances at higher lags.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{res}
+        \includegraphics[width=\textwidth]{res_acf_pacf}
+        \includegraphics[width=\textwidth]{res_qq}
+        \caption{Diagnostic plots: residuals time series, ACF, PACF, and Q-Q plot of residuals.}
+        \label{fig:diagnostics}
+    \end{figure}
+
+    The Ljung-Box (Figure \ref{fig:Ljung-Box}) test was conducted to formally test for residual autocorrelation across multiple lags.
+    The p-values remained above 0.05, indicating no significant autocorrelation in the residuals. This suggests that the model effectively captured the
+    temporal dependencies in the step count series. The Q-Q plot confirmed deviations from normality, particularly in the tails,
+    though the central portion of the residuals aligned reasonably well with the normal distribution. Despite the non-normality,
+    the lack of significant autocorrelation supports the adequacy of the model for forecasting purposes.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{box}
+        \caption{p-Values for Ljung-Box test.}
+        \label{fig:Ljung-Box}
+    \end{figure}
+
+
+    \section{Final SARIMA Model and Interpretation}
+    The final selected model, SARIMA(2,1,1)(1,0,[1,2,3,5],7), with an AIC of 4395.984, effectively captures the dynamics of the log-transformed
+    daily step counts (Table~\ref{tab:sarima_final}). The model parameters provide insights into the walking patterns observed from 2019 to 2024.
+    The non-seasonal components include \texttt{ar.L1} = 0.2393 ($p<0.001$) and \texttt{ar.L2} = 0.1333 ($p<0.001$), indicating that today's step count
+    is positively influenced by the step counts one and two days prior. For example, if you walk more today, you are likely to maintain a slightly higher
+    activity level tomorrow and the day after, reflecting short-term persistence in walking habits. The \texttt{ma.L1} = -0.9432 ($p<0.001$) suggests
+    a strong negative correction for random shocks, meaning an unusually high or low step count today is largely offset in the next day's prediction,
+    stabilizing the series.
+
+    The seasonal components, with a period of 7 days, capture weekly patterns. The \texttt{ar.S.L7} = 0.9881 ($p<0.001$) indicates a strong positive
+    relationship between step counts on the same day of the week across weeks. For instance, if you walk a lot on Mondays, you are likely to walk a
+    similar amount the following Monday, suggesting consistent weekly routines. The seasonal MA terms (\texttt{ma.S.L7} = -0.8726, \texttt{ma.S.L14} = -0.1079,
+    \texttt{ma.S.L21} = 0.0533, \texttt{ma.S.L35} = -0.0408, all $p<0.05$) adjust for weekly shocks at lags of 1, 2, 3, and 5 weeks. Notably,
+    the negative \texttt{ma.S.L7} implies that an unusually high step count on a given day (e.g., a very active Tuesday) is followed by a reduced
+    prediction for the same day next week, possibly reflecting compensatory rest after intense activity. The smaller \texttt{ma.S.L14} and \texttt{ma.S.L35}
+    terms suggest minor adjustments for biweekly and five-week cycles, while the positive \texttt{ma.S.L21} indicates a slight reinforcement of
+    activity patterns every three weeks, perhaps tied to recurring events like fitness challenges.
+
+    These parameters collectively describe a walking pattern where daily activity is influenced by recent days and consistent weekly habits,
+    with adjustments for occasional deviations. For example, a particularly active day may lead to slightly lower activity a week or two later,
+    reflecting natural fluctuations in energy or schedule.
+
+
+    \section{Forecasting}
+    A 30-day forecast for January 2025 was generated, including point predictions and confidence intervals, back-transformed to the original step
+    count scale (Figure~\ref{fig:forecast}). The forecast predicts stable activity levels, consistent with historical patterns.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=\textwidth]{forecast}
+        \caption{30-day step count forecast for January 2025.}
+        \label{fig:forecast}
+    \end{figure}
+
+
+    \section{Conclusion}
+    This project successfully applied time series analysis techniques to model and forecast daily step counts from 2019 to 2024, revealing consistent
+    weekly patterns and a robust SARIMA(2,1,1)(1,0,[1,2,3,5],7) model that captures short-term and seasonal walking behaviors.
+    The 30-day forecast for January 2025 provides actionable insights for fitness planning, despite minor residual non-normality,
+    demonstrating the practical utility of time series methods in understanding personal activity data.
+
+\end{document}
